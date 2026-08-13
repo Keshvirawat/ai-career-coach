@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Career Coach</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; background-color: #f4f4f9;}
+        textarea, input, button { width: 100%; margin-bottom: 15px; padding: 10px; border-radius: 5px; border: 1px solid #ccc;}
+        button { background-color: #007bff; color: white; border: none; cursor: pointer; font-weight: bold;}
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>AI Mock Interviewer</h2>
+
+    <label><b>Upload Resume (PDF):</b></label>
+    <input type="file" id="resumeFile" accept="application/pdf">
+
+    <label><b>Paste Job Description:</b></label>
+    <textarea id="jobDesc" rows="5" placeholder="Paste the job requirements here..."></textarea>
+
+    <button onclick="startInterview()">Generate Questions</button>
+
+    <div id="results"></div>
+</div>
+
+<script>
+    async function startInterview() {
+        document.getElementById('results').innerHTML = "<i>Analyzing resume and generating questions...</i>";
+
+        const formData = new FormData();
+        formData.append("resume", document.getElementById('resumeFile').files[0]);
+        formData.append("jobDescription", document.getElementById('jobDesc').value);
+
+        try {
+            const response = await fetch('/api/generate-questions', {
+                method: 'POST',
+                body: formData
+            });
+
+            const aiText = await response.text();
+
+            // Clean up any extra markdown the AI might have added
+            const cleanJson = aiText.replace(/```json/g, '').replace(/```/g, '').trim();
+            const questions = JSON.parse(cleanJson);
+
+            document.getElementById('results').innerHTML = "<h3>Your Questions:</h3>" +
+                questions.map((q, index) => `<p><b>Q${index + 1}:</b> ${q}</p>`).join('');
+        } catch (e) {
+            document.getElementById('results').innerHTML = "<p style='color:red;'>Failed to parse AI response. Check the backend logs.</p>";
+        }
+    }
+</script>
+</body>
+</html>
